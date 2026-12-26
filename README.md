@@ -70,11 +70,17 @@
 | `photos-app-models-face-1.0.0.zip` | 266.0 MB | 可选：人脸识别模型包（⚠️ 仅限个人学习/非商业学术研究） |
 | `photos-app-models-scene-1.0.0.zip` | 1002.2 MB | 可选：场景识别模型包（Chinese-CLIP ViT-H/14） |
 
+### 环境要求
+
+- **桌面端运行**：Windows 10 / 11（64 位 x64）；内存建议 8 GB 以上（16 GB 更佳；百万级索引建议 16 GB+ 与 SSD）；显卡可选支持 DirectML 的 NVIDIA / AMD / Intel 独立显卡或核显。
+- **安卓端运行**：Android 8.0 及以上（API 26–35），64 位架构（`arm64-v8a`）；需连接到已开启「网页模式」的电脑端 HTTPS 服务（默认端口 `27183`）。
+- **源码开发与编译**：Windows 端 Node.js 20+（推荐 22/24 LTS）、npm、Python 3（可选）；安卓端 JDK 17、Android SDK 35（Build-Tools 35.0.0）、Gradle 8.10.2。
+
 ### 快速上手四步
-1. **安装桌面客户端**：双击运行 `photos-app-1.0.0-win-x64-setup.exe`（支持自定义路径；升级/重装自动强关后台托盘进程并无损保留已导入模型），或解压绿色版双击 `相册.exe`。
+1. **安装桌面客户端**：双击运行 `photos-app-1.0.0-win-x64-setup.exe`（支持自定义安装路径；升级或覆盖重装同一版本时，安装器会自动强关托盘后台进程并无损保留 `<安装目录>\resources\models\` 中已导入的 AI 模型文件）。如使用绿色版，解压 `photos-app-1.0.0-win-x64-portable.zip` 到任意可写目录，进入 `photos-app-1.0.0-win-x64` 目录双击 `相册.exe` 即可运行（模型文件存放在绿色版目录下的 `resources\models\`）。
 2. **添加本地媒体库**：打开软件 → 点击左下角「`+ 添加文件夹`」导入照片/视频目录，自动扫描生成缩略图与索引（绝不移动或修改原文件）。
-3. **导入 AI 模型包（可选，仅电脑端 / PC 网页端支持）**：进入「`设置 -> AI 智能识别`」，分别导入 `photos-app-models-face-1.0.0.zip` 与 `photos-app-models-scene-1.0.0.zip`（导入后原 ZIP 可删除）。未导入模型时仍可完整使用图库、回忆、文件夹、相册、地点、标签、视频与收藏。
-4. **安装安卓端（可选）**：安装 `photos-app-1.0.0-android-arm64.apk`，填入电脑端域名或 IP 与 HTTPS 端口（默认 `27183`）即可连接。
+3. **导入 AI 模型包（可选，仅电脑端 / PC 网页端支持）**：进入「`设置 -> AI 智能识别`」，分别导入 `photos-app-models-face-1.0.0.zip`（约 266 MB）与 `photos-app-models-scene-1.0.0.zip`（约 1002 MB），导入完成后原压缩包可删除。未导入模型时仍可完整使用图库、回忆、文件夹、相册、地点、标签、视频与收藏等功能。
+4. **安装安卓端（可选）**：将 `photos-app-1.0.0-android-arm64.apk` 传至手机安装，填入电脑端域名或 IP 与 HTTPS 端口（默认 `27183`）即可连接。本版已采用正式 **RSA-4096 PKCS12** 密钥签名，后续同源正式版可直接覆盖升级。
 
 **校验下载文件完整性（PowerShell）：**
 ```powershell
@@ -274,6 +280,7 @@ webWhitelist:
 npm install
 npm start          # 开发模式启动
 npm run dist       # 打包 Windows 安装版与绿色目录（自动保留便携模型）
+npm run pack:models # 若 assets/models 已有模型，生成两个独立模型包 ZIP
 ```
 
 ### Android 64 位客户端（JDK 17 / Android SDK 35 / Gradle 8.10.2）
@@ -286,22 +293,30 @@ sdk.dir=/path/to/Android/Sdk
 cd android-app
 gradle assembleRelease --no-daemon
 ```
-如需正式签名构建，通过环境变量 `PHOTOS_SIGNING_PROPS` 指向本地 `keystore.properties`（严禁上传 `.jks` 与密码）。
+输出路径：`android-app\app\build\outputs\apk\release\app-release.apk`。如需正式签名构建，通过环境变量 `PHOTOS_SIGNING_PROPS` 指向本地 `keystore.properties`（严禁上传 `.jks` 与密码）。
 
-### 常见问题
-- **为什么源码只有约 5 MB，而 Windows 安装包约 150.7 MB？**  
-  源码仅包含本项目代码、样式、安卓工程、宣传图与 2 份离线边界 `.bin` 数据；安装包完整内置了 Electron/Chromium/Node.js 运行时（~302 MB）、ONNX Runtime + DirectML 推理引擎（~179 MB）、FFmpeg 静态可执行文件（~79 MB）、sharp 原生库及应用资源（合计原始约 572 MB，NSIS/7z 压缩后约 151 MB）。
-- **覆盖安装新版本会丢失已导入的模型文件吗？**  
-  不会。安装器升级/重装与绿色版打包脚本都会自动无损保留 `resources\models\`，仅在软件内手工重新导入时才覆盖旧模型。
-- **移入回收站会删除磁盘原文件吗？**  
-  不会。只有主动执行「清空回收站」或「彻底删除」并完成二次确认后，才会删除本地原始文件。
+### 常见问题（FAQ）
+- **Q1: 为什么源码包只有约 5 MB，而 Windows 安装包约 151 MB？**  
+  源码仅包含本项目代码、样式、安卓工程、宣传图与 2 份离线边界 `.bin` 数据；安装包完整内置了 Electron/Chromium/Node.js 运行时（约 302 MB）、ONNX Runtime + DirectML 推理引擎（约 179 MB）、FFmpeg 静态可执行文件（约 79 MB）、sharp 原生库及应用资源（合计原始约 572 MB，NSIS/7z 压缩后约 151 MB）。
+- **Q2: 为什么选择 `GPL-3.0-or-later` 开源协议？**  
+  安装包内集成 `ffmpeg-static`（FFmpeg，`GPL-3.0-or-later`）。选用 GPL-3.0 既完全符合 FFmpeg 许可要求，也能保证任何修改或衍生版本同样保持开源。完整协议文本见 [`LICENSE`](./LICENSE)，第三方详情见 [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)。
+- **Q3: 覆盖安装新版本或重新打包绿色版，会删掉已导入的模型吗？**  
+  不会。升级/同版本重装及绿色版打包脚本均自动无损保留 `resources\models\`，仅在软件内手工重新导入时才覆盖旧模型。
+- **Q4: 移入回收站会删除磁盘原文件吗？**  
+  不会。只有主动执行「清空回收站」或「彻底删除」并完成二次确认后，才删除本地原始文件。
+- **Q5: 下载文件后如何验证完整性？**  
+  在 Windows PowerShell 中执行 `Get-FileHash <文件名> -Algorithm SHA256`，并与 [GitHub Release v1.0.0](https://github.com/linyingfeng/photos-app/releases/tag/v1.0.0) 页面表格中的 `SHA-256` 校验值核对一致即可。
 
 ---
 
 ## 15. 开源协议、AI 模型合规与隐私声明
 
 - **开源协议**：本项目本体源代码遵循 **[`GNU General Public License v3.0 or later (GPL-3.0-or-later)`](./LICENSE)**（因内置打包 `ffmpeg-static` / FFmpeg，且要求任何修改或衍生版本同样以 GPL-3.0 开源）。
-- **AI 模型非商用声明（重要）**：人脸识别模型包（`photos-app-models-face-1.0.0.zip`）中的 **InsightFace `antelopev2` 预训练权重上游标明仅限个人学习与非商业学术研究使用（Non-Commercial Research Only）**，严禁用于任何商业产品、付费服务或营利性分发；源码 GPL-3.0 许可不改变第三方预训练模型的原始授权约束。
+- **AI 模型非商用声明（重要）**：人脸识别模型包（`photos-app-models-face-1.0.0.zip`）中包含的 **InsightFace `antelopev2` 预训练权重（`SCRFD-10G` / `GLInt-R100` / `GenderAge`）**，其上游项目明确标明：**【仅限个人学习与非商业学术研究使用（Non-Commercial Research Only）】**。
+  1. 严禁将受限预训练模型权重用于任何商业产品、付费服务或营利性分发；
+  2. 公开托管或二次分发前，建议仅提供下载/转换指引或清晰标明非商用限制；
+  3. 本项目的 `GPL-3.0` 许可协议不改变第三方预训练模型的原始授权约束；
+  4. 完整第三方组件与模型许可清单见 [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)。
 - **仓库治理与合规文档**：
   - [`LICENSE`](./LICENSE) — GNU GPL v3.0 开源协议全文
   - [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) — 第三方开源软件、地图 API 与 AI 模型授权说明
