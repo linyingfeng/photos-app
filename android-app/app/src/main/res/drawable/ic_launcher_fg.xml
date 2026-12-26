@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Top petal (0°): soft warm coral-peach -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="0">
+        <path
+            android:fillAlpha="0.86"
+            android:pathData="M54,24 A11.5,11.5 0 0,1 65.5,35.5 L65.5,42.5 A11.5,11.5 0 0,1 42.5,42.5 L42.5,35.5 A11.5,11.5 0 0,1 54,24 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="54"
+                    android:endY="54"
+                    android:startX="54"
+                    android:startY="24"
+                    android:type="linear">
+                    <item android:color="#FF9A8B" android:offset="0" />
+                    <item android:color="#FFB8A3" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+
+    <!-- Upper-right petal (60°): soft sunlit amber-apricot -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="60">
+        <path
+            android:fillAlpha="0.86"
+            android:pathData="M54,24 A11.5,11.5 0 0,1 65.5,35.5 L65.5,42.5 A11.5,11.5 0 0,1 42.5,42.5 L42.5,35.5 A11.5,11.5 0 0,1 54,24 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="54"
+                    android:endY="54"
+                    android:startX="54"
+                    android:startY="24"
+                    android:type="linear">
+                    <item android:color="#FFD17A" android:offset="0" />
+                    <item android:color="#FFE2A6" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+
+    <!-- Lower-right petal (120°): soft fresh mint-green -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="120">
+        <path
+            android:fillAlpha="0.86"
+            android:pathData="M54,24 A11.5,11.5 0 0,1 65.5,35.5 L65.5,42.5 A11.5,11.5 0 0,1 42.5,42.5 L42.5,35.5 A11.5,11.5 0 0,1 54,24 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="54"
+                    android:endY="54"
+                    android:startX="54"
+                    android:startY="24"
+                    android:type="linear">
+                    <item android:color="#8EE2B8" android:offset="0" />
+                    <item android:color="#B2EDD0" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+
+    <!-- Bottom petal (180°): soft airy sky-cyan -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="180">
+        <path
+            android:fillAlpha="0.86"
+            android:pathData="M54,24 A11.5,11.5 0 0,1 65.5,35.5 L65.5,42.5 A11.5,11.5 0 0,1 42.5,42.5 L42.5,35.5 A11.5,11.5 0 0,1 54,24 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="54"
+                    android:endY="54"
+                    android:startX="54"
+                    android:startY="24"
+                    android:type="linear">
+                    <item android:color="#7ED4F7" android:offset="0" />
+                    <item android:color="#A8E4FA" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+
+    <!-- Lower-left petal (240°): soft periwinkle-blue -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="240">
+        <path
+            android:fillAlpha="0.86"
+            android:pathData="M54,24 A11.5,11.5 0 0,1 65.5,35.5 L65.5,42.5 A11.5,11.5 0 0,1 42.5,42.5 L42.5,35.5 A11.5,11.5 0 0,1 54,24 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="54"
+                    android:endY="54"
+                    android:startX="54"
+                    android:startY="24"
+                    android:type="linear">
+                    <item android:color="#8EB3FF" android:offset="0" />
+                    <item android:color="#B5CEFF" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+
+    <!-- Upper-left petal (300°): soft lavender-orchid -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="300">
+        <path
+            android:fillAlpha="0.86"
+            android:pathData="M54,24 A11.5,11.5 0 0,1 65.5,35.5 L65.5,42.5 A11.5,11.5 0 0,1 42.5,42.5 L42.5,35.5 A11.5,11.5 0 0,1 54,24 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="54"
+                    android:endY="54"
+                    android:startX="54"
+                    android:startY="24"
+                    android:type="linear">
+                    <item android:color="#C4A6FF" android:offset="0" />
+                    <item android:color="#DAC5FF" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+
+    <!-- Luminous translucent center dot -->
+    <path
+        android:fillAlpha="0.92"
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,48.5 A5.5,5.5 0 1,0 54,59.5 A5.5,5.5 0 1,0 54,48.5 Z" />
+</vector>

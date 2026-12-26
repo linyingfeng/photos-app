@@ -1,0 +1,49 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+*.blockmap
+*.log
+npm-debug.log*
+
+# Android local config, signing keys & build artifacts
+android-app/local.properties
+android-app/keystore.properties
+android-app/.gradle/
+android-app/.kotlin/
+android-app/build/
+android-app/app/build/
+*.jks
+*.keystore
+
+# Local AI model weights (distributed separately as Release assets)
+assets/models/
+.model-backup/
+
+# Runtime secrets, user config & cached data
+.env
+.env.*
+*.pem
+*.key
+settings.yml
+photos-library.json
+photos-media.ndjson
+face-descriptors.json
+face-summary.json
+image-vectors*
+geo-address-cache*
+thumbs/
+previews/
+avatars/
+live-cache/
+
+# Personal eval / temporary / PPT capture artifacts
+.eval-out/
+.eval-thumbs/
+.ppt-assets/
+.validate/
+demo/
+.*.js
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- 默认严格禁止明文 HTTP；仅允许 HTTPS 连接后台相册服务（自签名证书通过应用内 SHA-256 指纹 TOFU 锁定校验） -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

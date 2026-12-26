@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>SDR Thumbnail Extractor</title></head>
+<body>
+<script>
+'use strict';
+/**
+ * 极轻量隐藏抽帧页：利用 Chromium 原生 GPU 硬件解码器（D3D11VideoDecoder：AMD/Intel/NVIDIA）
+ * 解码单帧 HDR 视频，并通过 Skia sRGB 色彩管理画布（BT.2020 PQ/HLG → BT.709 sRGB 色调映射）
+ * 导出准确 SDR 色彩的 JPEG 缩略图/封面。无任何 getImageData CPU 回读或逐帧轮询开销。
+ */
+const { ipcRenderer } = require('electron');
+
+function mediaStreamUrl(scheme, p) {
+  const b64 = btoa(unescape(encodeURIComponent(p))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return scheme + '://file/' + encodeURIComponent(b64);
+}
+
+async function captureSdrFrame(req) {
+  const { filePath, maxSize = 460, quality = 0.86, scheme = 'pappv' } = req;
+  return new Promise((resolve) => {
+    const v = document.createElement('video');
+    v.muted = true;
+    v.playsInline = true;
+    v.preload = 'auto';
+    let done = false;
+    const finish = (res) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {}
+      resolve(res);
+    };
+    const timer = setTimeout(() => finish({ ok: false, error: 'timeout' }), 9000);
+
+    const exportJpeg = () => {
+      try {
+        const vw = v.videoWidth || 0, vh = v.videoHeight || 0;
+        if (!vw || !vh) return finish({ ok: false, error: 'empty-dims' });
+        const scale = Math.min(1, maxSize / Math.max(vw, vh));
+        const cw = Math.max(2, Math.round(vw * scale));
+        const ch = Math.max(2, Math.round(vh * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = cw;
+        canvas.height = ch;
+        const ctx = canvas.getContext('2d', { colorSpace: 'srgb' });
+        ctx.drawImage(v, 0, 0, cw, ch);
+        canvas.toBlob(async blob => {
+          if (!blob) return finish({ ok: false, error: 'blob-null' });
+          const ab = await blob.arrayBuffer();
+          finish({ ok: true, width: vw, height: vh, jpeg: Buffer.from(ab).toString('base64') });
+        }, 'image/jpeg', quality);
+      } catch (err) {
+        finish({ ok: false, error: String(err && err.message || err) });
+      }
+    };
+
+    v.addEventListener('error', () => finish({ ok: false, error: 'decode-error' }), { once: true });
+    v.addEventListener('loadeddata', () => {
+      const dur = Number(v.duration);
+      if (Number.isFinite(dur) && dur > 0.6) {
+        const targetT = Math.min(1.0, dur * 0.15);
+        let seekTimer = null;
+        const captureNow = () => {
+          if (seekTimer) { clearTimeout(seekTimer); seekTimer = null; }
+          requestAnimationFrame(exportJpeg);
+        };
+        v.addEventListener('seeked', captureNow, { once: true });
+        seekTimer = setTimeout(() => {
+          seekTimer = null;
+          if (!done && v.readyState >= 2 && v.videoWidth > 0) requestAnimationFrame(exportJpeg);
+        }, 1800);
+        try { v.currentTime = targetT; } catch (e) { captureNow(); }
+      } else {
+        requestAnimationFrame(exportJpeg);
+      }
+    }, { once: true });
+
+    v.src = mediaStreamUrl(scheme, filePath);
+  });
+}
+
+ipcRenderer.on('hdr-frame:req', async (e, req) => {
+  const res = await captureSdrFrame(req);
+  ipcRenderer.send('hdr-frame:res', { id: req.id, ...res });
+});
+ipcRenderer.send('hdr-frame:ready');
+</script>
+</body>
+</html>
